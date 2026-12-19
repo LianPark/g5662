@@ -1,9 +1,14 @@
 <?php
 include_once('./_common.php');
 
-// 상품 리스트에서 다른 필드로 정렬을 하려면 아래의 배열 코드에서 해당 필드를 추가하세요.
-if( isset($sort) && ! in_array($sort, array('it_name', 'it_sum_qty', 'it_price', 'it_use_avg', 'it_use_cnt', 'it_update_time')) ){
-    $sort='';
+// 테마에 list.php 있으면 include
+if(defined('G5_THEME_MSHOP_PATH')) {
+    $theme_list_file = G5_THEME_MSHOP_PATH.'/list.php';
+    if(is_file($theme_list_file)) {
+        include_once($theme_list_file);
+        return;
+    }
+    unset($theme_list_file);
 }
 
 $sql = " select *
@@ -86,11 +91,12 @@ var g5_shop_url = "<?php echo G5_SHOP_URL; ?>";
     $limit = $list_mod * $list_row;
     $best_skin = G5_MSHOP_SKIN_PATH.'/list.best.10.skin.php';
 
+    $visibility_sql = shop_item_visibility_sql();
     $sql = " select *
                 from {$g5['g5_shop_item_table']}
                 where ( ca_id like '$ca_id%' or ca_id2 like '$ca_id%' or ca_id3 like '$ca_id%' )
                   and it_use = '1'
-                  and it_type4 = '1'
+                  and it_type4 = '1' and {$visibility_sql}
                 order by it_order, it_id desc
                 limit 0, $limit ";
 
